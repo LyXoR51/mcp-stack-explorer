@@ -1,6 +1,6 @@
 # bench/agent_runner.py
 import argparse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from agent import client
@@ -30,9 +30,19 @@ CASE_5 = {
 
 CONFIGS = [
     {"config_id": 1, "model": "qwen3.5:9b", "digest": "56671c2ab938", "think": False},
-    {"config_id": 2, "model": "nemotron-3.5-bolt:e4b", "digest": "69f2be39b309", "think": False},
+    {
+        "config_id": 2,
+        "model": "nemotron-3.5-bolt:e4b",
+        "digest": "69f2be39b309",
+        "think": False,
+    },
     {"config_id": 3, "model": "qwen3.5:9b", "digest": "56671c2ab938", "think": True},
-    {"config_id": 4, "model": "nemotron-3.5-bolt:e4b", "digest": "69f2be39b309", "think": True},
+    {
+        "config_id": 4,
+        "model": "nemotron-3.5-bolt:e4b",
+        "digest": "69f2be39b309",
+        "think": True,
+    },
 ]
 
 
@@ -42,7 +52,9 @@ def make_chat(config: dict):
     options = {"num_ctx": NUM_CTX, "temperature": TEMPERATURE}
 
     def chat(messages):
-        return client.chat(BASE_URL, config["model"], messages, tools, options, config["think"])
+        return client.chat(
+            BASE_URL, config["model"], messages, tools, options, config["think"]
+        )
 
     return chat
 
@@ -84,7 +96,7 @@ def run_one(config: dict, case: dict, run_idx: int, max_repeats: int) -> dict:
         "system": SYSTEM,
         "case_id": case["id"],
         "run_idx": run_idx,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "verdict": verdict,
         "fail_reason": fail_reason,
         "stop_reason": result["stop_reason"],
@@ -100,12 +112,16 @@ def main(configs: list[dict], n_runs: int, max_repeats: int) -> Path:
     path = RESULTS_DIR / f"agent_{datetime.now():%Y%m%d_%H%M%S}.jsonl"
     print(f"Results: {path}")
     for config in configs:
-        print(f"Config {config['config_id']}: {config['model']} think={config['think']}")
+        print(
+            f"Config {config['config_id']}: {config['model']} think={config['think']}"
+        )
         for run_idx in range(n_runs):
             row = run_one(config, CASE_5, run_idx, max_repeats)
             append_row(path, row)
             detail = row["fail_reason"] or row["stop_reason"]
-            print(f"  run {run_idx}: {row['verdict']} ({detail}, {len(row['turns'])} calls)")
+            print(
+                f"  run {run_idx}: {row['verdict']} ({detail}, {len(row['turns'])} calls)"
+            )
     return path
 
 
@@ -113,13 +129,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=10)
     parser.add_argument("--max-repeats", type=int, default=0)
-    parser.add_argument("--configs", type=int, nargs="*", help="config_id to play (default: all)")
+    parser.add_argument(
+        "--configs", type=int, nargs="*", help="config_id to play (default: all)"
+    )
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
-    selected = [c for c in CONFIGS if not args.configs or c["config_id"] in args.configs]
+    selected = [
+        c for c in CONFIGS if not args.configs or c["config_id"] in args.configs
+    ]
     if not selected:
         raise SystemExit(f"No config matches {args.configs}")
     main(selected, args.runs, args.max_repeats)

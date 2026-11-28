@@ -1,5 +1,7 @@
 from inspect import signature
+
 from bench.data import TABLES
+
 
 class ToolError(Exception):
     """Base class for errors raised by tool executors.
@@ -246,7 +248,7 @@ def execute_tool(name: object, arguments: object) -> dict:
         return _result(False, "unknown_table", str(exc))
     except BadArgumentError as exc:
         return _result(False, "bad_arguments", str(exc))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - deliberate catch-all
         return _result(
             False,
             "execution_error",

@@ -1,5 +1,5 @@
-import json
 import argparse
+import json
 from collections import Counter, defaultdict
 from statistics import median
 
@@ -42,8 +42,15 @@ def replay(row: dict) -> str | None:
 def summarize(rows: list[dict]) -> tuple[dict, dict]:
     """Group by (config_id, case_id). Infra errors are counted apart."""
     cells = defaultdict(
-        lambda: {"valid": 0, "errors": 0, "strict": 0,
-                 "exec_ok": 0, "exec_n": 0, "both": 0, "types": Counter()}
+        lambda: {
+            "valid": 0,
+            "errors": 0,
+            "strict": 0,
+            "exec_ok": 0,
+            "exec_n": 0,
+            "both": 0,
+            "types": Counter(),
+        }
     )
     labels = {}
     for row in rows:
@@ -91,7 +98,7 @@ def parse_args() -> argparse.Namespace:
         "--file",
         type=str,
         help="replay bench/results/xxx.jsonl",
-        )
+    )
     return parser.parse_args()
 
 

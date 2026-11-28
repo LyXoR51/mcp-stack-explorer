@@ -61,12 +61,14 @@ def run_agent(question, system, chat, execute_tool, max_turns=8, max_repeats=0) 
 
         msg = r["message"]
         messages.append(msg)
-        turns.append({
-            "eval_count": r.get("eval_count"),
-            "eval_duration": r.get("eval_duration"),
-            "total_duration": r.get("total_duration"),
-            "prompt_eval_count": r.get("prompt_eval_count"),
-        })
+        turns.append(
+            {
+                "eval_count": r.get("eval_count"),
+                "eval_duration": r.get("eval_duration"),
+                "total_duration": r.get("total_duration"),
+                "prompt_eval_count": r.get("prompt_eval_count"),
+            }
+        )
 
         calls = msg.get("tool_calls") or []
         if not calls:

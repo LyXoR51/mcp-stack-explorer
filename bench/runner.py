@@ -1,6 +1,6 @@
-import json
 import argparse
-from datetime import datetime, timezone
+import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -16,7 +16,12 @@ RESULTS_DIR = Path("bench/results")
 
 CONFIGS = [
     {"config_id": 1, "model": "qwen3.5:9b", "digest": "56671c2ab938", "think": False},
-    {"config_id": 2, "model": "nemotron-3.5-bolt:e4b","digest": "69f2be39b309","think": False},
+    {
+        "config_id": 2,
+        "model": "nemotron-3.5-bolt:e4b",
+        "digest": "69f2be39b309",
+        "think": False,
+    },
     {"config_id": 3, "model": "llama3.1:8b", "digest": "46e0c10c039e", "think": False},
 ]
 
@@ -33,7 +38,7 @@ def run_once(config: dict, case: dict, run_idx: int) -> dict:
         "temperature": TEMPERATURE,
         "case_id": case["id"],
         "run_idx": run_idx,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "message": None,
         "eval_count": None,
         "eval_duration": None,

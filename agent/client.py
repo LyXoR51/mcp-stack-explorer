@@ -79,8 +79,17 @@ def chat(
         httpx.ConnectError, httpx.ReadTimeout: Network errors are not caught
             and propagate to the caller.
     """
+    if not isinstance(base_url, str):
+        raise TypeError(
+            f"base_url need to be str, recieved: "
+            f"{type(base_url).__name__} ({base_url!r})"
+        )
+
     payload = build_payload(model, messages, tools, options, think)
-    r = client.post(base_url + "/api/chat", json=payload)
+
+    r = client.post(base_url.rstrip("/") + "/api/chat", json=payload)
+
     if r.is_error:
         raise RuntimeError(f"Ollama returned HTTP {r.status_code}: {r.text}")
+
     return r.json()
